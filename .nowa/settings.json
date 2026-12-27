@@ -1,0 +1,13 @@
+{
+    "version": "3.18.0",
+    "app": {
+        "name": "aidbinder",
+        "bundleId": "com.example.aidbinderISxdV6"
+    },
+    "main": {},
+    "permissions": [
+        {
+            "key": "android.permission.USE_BIOMETRIC"
+        }
+    ]
+}

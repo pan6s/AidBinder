@@ -1,5 +1,5 @@
-import 'package:aidbinder/Core/Backened/database.dart';
-import 'package:aidbinder/Core/UI/Test.dart';
+import 'package:aidbinder/Backened/database.dart';
+import 'package:aidbinder/SplashScreen.dart';
 import 'package:material_ui/material_ui.dart';
 
 const bool isDirect = bool.fromEnvironment(
@@ -15,5 +15,13 @@ Future<void> main() async {
   } catch (error) {
     bootError = error;
   }
-  runApp(MaterialApp(home: splashScreen()));
+  runApp(
+    MaterialApp(
+      home: bootError != null
+          ? const Scaffold(
+              body: Center(child: Text('Unable to open secure storage')),
+            )
+          : SplashScreen(),
+    ),
+  );
 }

@@ -11,6 +11,14 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+/test/
+/watch_ui.ps1
+/lib/Testing/
+/lib/live_ui.dart
+/lib/SplashScreenOTA.dart
+/test/
+/lib/Backened/call.dart
+/lib/Backened/services.dart
 
 # IntelliJ related
 *.iml

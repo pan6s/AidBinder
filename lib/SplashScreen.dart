@@ -1,10 +1,33 @@
+import 'package:aidbinder/homeScreen.dart';
 import 'package:material_ui/material_ui.dart';
 
-class splashScreen extends StatelessWidget {
-  const splashScreen({super.key});
+class _SplashNavState {
+  bool navigated = false;
+}
+
+class SplashScreen extends StatelessWidget {
+  SplashScreen({super.key});
+  final _SplashNavState _nav = _SplashNavState();
+
+  void _goHome(BuildContext context, {int seconds = 1}) {
+    if (_nav.navigated) return;
+    _nav.navigated = true;
+
+    Future.delayed(Duration(seconds: seconds), () {
+      if (context.mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const Homescreen()),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _goHome(context);
+    });
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFC),
       body: SafeArea(
@@ -13,26 +36,16 @@ class splashScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 3),
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: const Color(0xFFA7F3D0),
-                    width: 1.5,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.bolt_rounded,
-                  color: Color(0xFF059669),
-                  size: 38,
+              SizedBox(
+                width: 150,
+                height: 150,
+                child: Image.asset(
+                  "assets/images/Icon.png",
+                  fit: BoxFit.contain,
                 ),
               ),
-              const SizedBox(height: 24),
               const Text(
-                "Welcome Khianna",
+                "AidBinder",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF0F172A),
@@ -43,7 +56,7 @@ class splashScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                "Fast • Lightweight • Open Source",
+                "Free • Open Source",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF64748B),

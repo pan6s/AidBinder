@@ -19,7 +19,7 @@ class OTa {
 
   Stream<OtaEvent> updateService() async* {
     if (!_isConfiguredApiUrl(_apiUrl)) {
-      yield OtaEvent(OtaStatus.INTERNAL_ERROR, 'Ready');
+      yield OtaEvent(OtaStatus.INTERNAL_ERROR, 'Starting');
       return;
     }
 

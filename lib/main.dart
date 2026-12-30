@@ -1,5 +1,6 @@
 import 'package:aidbinder/Backened/database.dart';
 import 'package:aidbinder/SplashScreenOTA.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 const bool isDirect = bool.fromEnvironment(
@@ -9,7 +10,7 @@ const bool isDirect = bool.fromEnvironment(
 Object? bootError;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   try {
     await Vault.openVault();

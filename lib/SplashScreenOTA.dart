@@ -11,8 +11,8 @@ class _OtaSplashState {
   AppLifecycleListener? listener;
 }
 
-class SplashScreen extends StatelessWidget {
-  SplashScreen({super.key});
+class SplashScreenOTA extends StatelessWidget {
+  SplashScreenOTA({super.key});
 
   final _OtaSplashState _state = _OtaSplashState();
 

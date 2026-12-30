@@ -4,9 +4,59 @@ import 'package:http/http.dart' as http;
 import 'package:ota_update/ota_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+String download_url = '';
+
 class OTa {
-  // Replace YOUR_USERNAME and YOUR_REPO with your GitHub details:
-  // e.g. 'https://api.github.com/repos/YOUR_USERNAME/YOUR_REPO/releases/latest'
+  Future<bool> AlertPopup() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final res = await http
+          .get(
+            Uri.parse(_apiUrl),
+            headers: const {
+              'Accept': 'application/vnd.github+json',
+              'User-Agent': 'AidBinder',
+              'X-GitHub-Api-Version': '2026-03-10',
+            },
+          )
+          .timeout(const Duration(seconds: 8));
+      final data = jsonDecode(res.body);
+      if (res.statusCode != 200 || data is! Map) {
+        return false;
+      } else {
+        final latestTag = (data['tag_name'] ?? '').toString();
+        final rawAssets = data['assets'];
+        if (rawAssets is! List) {
+          return false;
+        }
+
+        Map? apkAsset;
+        for (final asset in rawAssets) {
+          if (asset is Map &&
+              (asset['name'] ?? '').toString().toLowerCase().endsWith('.apk')) {
+            apkAsset = asset;
+            break;
+          }
+        }
+
+        final apkUrl = (apkAsset?['browser_download_url'] ?? '').toString();
+        download_url = apkUrl;
+        final apkUri = Uri.tryParse(apkUrl);
+        final validApkUrl =
+            apkUri != null &&
+            apkUri.scheme == 'https' &&
+            apkUri.host.isNotEmpty;
+
+        if (!validApkUrl || !isNewerVersion(latestTag, info.version)) {
+          return false;
+        }
+        return true;
+      }
+    } catch (_) {
+      return false;
+    }
+  }
+
   static const String _apiUrl =
       'https://api.github.com/repos/pan6s/aidbinder_test/releases/latest';
 
@@ -69,7 +119,7 @@ class OTa {
       final validApkUrl =
           apkUri != null && apkUri.scheme == 'https' && apkUri.host.isNotEmpty;
 
-      if (!validApkUrl || !_isNewerVersion(latestTag, info.version)) {
+      if (!validApkUrl || !isNewerVersion(latestTag, info.version)) {
         yield OtaEvent(OtaStatus.INTERNAL_ERROR, 'Up to date');
         return;
       }
@@ -95,7 +145,7 @@ class OTa {
     );
   }
 
-  bool _isNewerVersion(String latest, String current) {
+  bool isNewerVersion(String latest, String current) {
     final a = _parseVersion(latest);
     final b = _parseVersion(current);
     for (var i = 0; i < 3; i++) {

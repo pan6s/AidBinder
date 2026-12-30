@@ -42,7 +42,7 @@ class Homescreen extends StatelessWidget {
             ],
           ),
         ),
-        body: TabBarView(children: [Settings(), Homelistview()]),
+        body: TabBarView(children:  Homelistview(),Settings()]),
       ),
     );
   }

@@ -12,6 +12,7 @@ class Homescreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Row(
+            mainAxisAlignment: .center,
             crossAxisAlignment: .center,
             children: [
               Image.asset(

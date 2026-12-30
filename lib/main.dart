@@ -18,9 +18,7 @@ Future<void> main() async {
   runApp(
     MaterialApp(
       home: bootError != null
-          ? const Scaffold(
-              body: Center(child: Text('Unable to open secure storage')),
-            )
+          ? const Scaffold(body: Center(child: Text('Unable to open storage')))
           : SplashScreen(),
     ),
   );

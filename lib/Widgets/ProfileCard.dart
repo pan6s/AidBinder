@@ -75,45 +75,49 @@ class Profilecard extends StatelessWidget {
           ),
           Text("Age: $age • $relationship"),
           SizedBox(height: 3),
-          Padding(
-            padding: EdgeInsets.fromLTRB(0, 7, 0, 0),
-            child: Text(
-              "Allergies",
-              style: TextStyle(fontWeight: .w600, fontSize: 15),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.yellow.shade200.withAlpha(160),
-                borderRadius: BorderRadius.circular(8),
+          if (allergies.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(0, 7, 0, 0),
+              child: Text(
+                "Allergies",
+                style: TextStyle(fontWeight: .w600, fontSize: 15),
               ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(3, 2, 3, 6),
-                child: Wrap(
-                  children: [
-                    Text(
-                      allergies.join(" , "),
-                      textAlign: .center,
-                      style: TextStyle(
-                        color: Colors.orange.shade500,
-                        fontSize: 15,
-                        letterSpacing: -0.5,
+            ),
+
+          if (allergies.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.yellow.shade200.withAlpha(160),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(3, 2, 3, 6),
+                  child: Wrap(
+                    children: [
+                      Text(
+                        allergies.join(" , "),
+                        textAlign: .center,
+                        style: TextStyle(
+                          color: Colors.orange.shade500,
+                          fontSize: 15,
+                          letterSpacing: -0.5,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(0, 9, 0, 0),
-            child: Text(
-              "Medications",
-              style: TextStyle(fontWeight: .w600, fontSize: 15),
+          if (medications.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(0, 9, 0, 0),
+              child: Text(
+                "Medications",
+                style: TextStyle(fontWeight: .w600, fontSize: 15),
+              ),
             ),
-          ),
           Padding(
             padding: EdgeInsets.fromLTRB(10, 5, 0, 0),
             child: Column(

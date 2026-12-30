@@ -89,9 +89,9 @@ List<String> _normalizeAllergies(dynamic raw) {
   return result;
 }
 
-List<Map<String, String>> _normalizeMedications(dynamic raw) {
-  if (raw is! Iterable) return <Map<String, String>>[];
-  final result = <Map<String, String>>[];
+List> _normalizeMedications(dynamic raw) {
+  if (raw is! Iterable) return >[];
+  final result = >[];
   for (final item in raw) {
     if (item is! Map) continue;
     final medName = item['name']?.toString().trim() ?? '';
@@ -125,7 +125,7 @@ class ProfileFormState {
       allergies = ValueNotifier<List<String>>(
         _normalizeAllergies(existing?['Allergies']),
       ),
-      meds = ValueNotifier<List<Map<String, String>>>(
+      meds = ValueNotifier<List>>(
         _normalizeMedications(existing?['Medications']),
       ),
       saving = ValueNotifier<bool>(false);
@@ -142,7 +142,7 @@ class ProfileFormState {
   final ValueNotifier<String> bloodType;
   final ValueNotifier<String> selectedTime;
   final ValueNotifier<List<String>> allergies;
-  final ValueNotifier<List<Map<String, String>>> meds;
+  final ValueNotifier<List>> meds;
   final ValueNotifier<bool> saving;
 
   void addAllergy() {
@@ -171,7 +171,7 @@ class ProfileFormState {
       return;
     }
 
-    final next = List<Map<String, String>>.from(meds.value)
+    final next = List>.from(meds.value)
       ..add(<String, String>{
         'name': text,
         'time': _normalizeMedTime(selectedTime.value),
@@ -182,14 +182,11 @@ class ProfileFormState {
 
   void removeMed(int index) {
     if (index < 0 || index >= meds.value.length) return;
-    final next = List<Map<String, String>>.from(meds.value)..removeAt(index);
+    final next = List>.from(meds.value)..removeAt(index);
     meds.value = next;
   }
 
   Map<String, dynamic> toPayload() {
-    addAllergy();
-    addMed();
-
     final normalizedName = _normalizeName(name.text);
     final normalizedAge = int.parse(age.text.trim()).toString();
 
@@ -229,26 +226,40 @@ Future<void> openProfileSheet(
     if (!unlocked || !context.mounted) return;
   }
 
-  final state = ProfileFormState(existing: existing);
-  try {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetContext) =>
-          ProfileFormView(state: state, isEdit: existing != null),
-    );
-  } finally {
-    state.dispose();
-  }
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) =>
+        ProfileFormView(existing: existing, isEdit: existing != null),
+  );
 }
 
-/// Stateless form UI driven purely by [ProfileFormState] notifiers.
-class ProfileFormView extends StatelessWidget {
-  const ProfileFormView({super.key, required this.state, this.isEdit = false});
+/// Stateful form UI so [ProfileFormState] lives and disposes with the route.
+class ProfileFormView extends StatefulWidget {
+  const ProfileFormView({super.key, this.existing, this.isEdit = false});
 
-  final ProfileFormState state;
+  final Map<String, dynamic>? existing;
   final bool isEdit;
+
+  @override
+  State<ProfileFormView> createState() => _ProfileFormViewState();
+}
+
+class _ProfileFormViewState extends State<ProfileFormView> {
+  late final ProfileFormState state;
+
+  @override
+  void initState() {
+    super.initState();
+    state = ProfileFormState(existing: widget.existing);
+  }
+
+  @override
+  void dispose() {
+    state.dispose();
+    super.dispose();
+  }
 
   String? _validateName(String? value) {
     if (_normalizeName(value).isEmpty) {
@@ -275,12 +286,17 @@ class ProfileFormView extends StatelessWidget {
 
     state.saving.value = true;
     try {
+      state.addAllergy();
+      state.addMed();
       await Vault.upsert(state.id, state.toPayload());
-      if (context.mounted) {
+      if (mounted && context.mounted) {
         Navigator.of(context).pop();
       }
-    } finally {
-      state.saving.value = false;
+    } catch (_) {
+      if (mounted) {
+        state.saving.value = false;
+      }
+      rethrow;
     }
   }
 
@@ -303,7 +319,7 @@ class ProfileFormView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                isEdit ? 'Edit Profile' : 'Add Profile',
+                widget.isEdit ? 'Edit Profile' : 'Add Profile',
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
@@ -434,7 +450,7 @@ class ProfileFormView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              ValueListenableBuilder<List<Map<String, String>>>(
+              ValueListenableBuilder<List>>(
                 valueListenable: state.meds,
                 builder: (context, items, _) {
                   return Column(

@@ -58,7 +58,7 @@ class OTa {
   }
 
   static const String _apiUrl =
-      'https://api.github.com/repos/pan6s/aidbinder_test/releases/latest';
+      'https://api.github.com/repos/pan6s/AidBinder/releases/latest';
 
   bool _isConfiguredApiUrl(String rawUrl) {
     final uri = Uri.tryParse(rawUrl);

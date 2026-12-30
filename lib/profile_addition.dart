@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:aidbinder/Backened/database.dart';
-import 'package:material_ui/material_ui.dart';
 
 const List<String> kRelationOptions = <String>[
   'Self',
@@ -35,102 +35,128 @@ final RegExp _whitespaceRuns = RegExp(r'\s+');
 
 String _resolveId(Map<String, dynamic>? existing) {
   final raw = existing?['id']?.toString().trim() ?? '';
+
   if (_digitsOnly.hasMatch(raw)) {
     return raw;
   }
+
   return DateTime.now().microsecondsSinceEpoch.toString();
 }
 
 String _normalizeName(dynamic raw) {
-  return (raw?.toString() ?? '').trim().replaceAll(_whitespaceRuns, ' ');
+  return (raw?.toString() ?? '')
+      .trim()
+      .replaceAll(_whitespaceRuns, ' ');
 }
 
 String _normalizeRelation(dynamic raw) {
   final candidate = (raw?.toString() ?? '').trim().toLowerCase();
+
   for (final option in kRelationOptions) {
     if (option.toLowerCase() == candidate) {
       return option;
     }
   }
+
   return 'Self';
 }
 
 String _normalizeBloodType(dynamic raw) {
   final upper = (raw?.toString() ?? '').trim().toUpperCase();
+
   for (final option in kBloodTypeOptions) {
     if (option.toUpperCase() == upper) {
       return option;
     }
   }
+
   return 'Unknown';
 }
 
 String _normalizeMedTime(dynamic raw) {
   final candidate = (raw?.toString() ?? '').trim().toLowerCase();
+
   for (final option in kMedTimeOptions) {
     if (option.toLowerCase() == candidate) {
       return option;
     }
   }
+
   return 'Morning';
 }
 
 List<String> _normalizeAllergies(dynamic raw) {
   if (raw is! Iterable) return <String>[];
+
   final seen = <String>{};
   final result = <String>[];
+
   for (final item in raw) {
     final cleaned = item?.toString().trim() ?? '';
+
     if (cleaned.isEmpty) continue;
+
     if (seen.add(cleaned.toLowerCase())) {
       result.add(cleaned);
     }
   }
+
   return result;
 }
 
-List> _normalizeMedications(dynamic raw) {
-  if (raw is! Iterable) return >[];
-  final result = >[];
+List<Map<String, String>> _normalizeMedications(dynamic raw) {
+  if (raw is! Iterable) {
+    return <Map<String, String>>[];
+  }
+
+  final result = <Map<String, String>>[];
+
   for (final item in raw) {
     if (item is! Map) continue;
+
     final medName = item['name']?.toString().trim() ?? '';
+
     if (medName.isEmpty) continue;
+
     result.add(<String, String>{
       'name': medName,
       'time': _normalizeMedTime(item['time']),
     });
   }
+
   return result;
 }
 
 /// Plain state holder for the profile add/edit bottom sheet.
 class ProfileFormState {
   ProfileFormState({Map<String, dynamic>? existing})
-    : id = _resolveId(existing),
-      formKey = GlobalKey<FormState>(),
-      name = TextEditingController(text: _normalizeName(existing?['Name'])),
-      age = TextEditingController(
-        text: (existing?['Age']?.toString() ?? '').trim(),
-      ),
-      allergyInput = TextEditingController(),
-      medInput = TextEditingController(),
-      relation = ValueNotifier<String>(
-        _normalizeRelation(existing?['Relation']),
-      ),
-      bloodType = ValueNotifier<String>(
-        _normalizeBloodType(existing?['BloodType']),
-      ),
-      selectedTime = ValueNotifier<String>('Morning'),
-      allergies = ValueNotifier<List<String>>(
-        _normalizeAllergies(existing?['Allergies']),
-      ),
-      meds = ValueNotifier<List>>(
-        _normalizeMedications(existing?['Medications']),
-      ),
-      saving = ValueNotifier<bool>(false);
+      : id = _resolveId(existing),
+        formKey = GlobalKey<FormState>(),
+        name = TextEditingController(
+          text: _normalizeName(existing?['Name']),
+        ),
+        age = TextEditingController(
+          text: (existing?['Age']?.toString() ?? '').trim(),
+        ),
+        allergyInput = TextEditingController(),
+        medInput = TextEditingController(),
+        relation = ValueNotifier<String>(
+          _normalizeRelation(existing?['Relation']),
+        ),
+        bloodType = ValueNotifier<String>(
+          _normalizeBloodType(existing?['BloodType']),
+        ),
+        selectedTime = ValueNotifier<String>('Morning'),
+        allergies = ValueNotifier<List<String>>(
+          _normalizeAllergies(existing?['Allergies']),
+        ),
+        meds = ValueNotifier<List<Map<String, String>>>(
+          _normalizeMedications(existing?['Medications']),
+        ),
+        saving = ValueNotifier<bool>(false);
 
   final String id;
+
   final GlobalKey<FormState> formKey;
 
   final TextEditingController name;
@@ -141,53 +167,77 @@ class ProfileFormState {
   final ValueNotifier<String> relation;
   final ValueNotifier<String> bloodType;
   final ValueNotifier<String> selectedTime;
+
   final ValueNotifier<List<String>> allergies;
-  final ValueNotifier<List>> meds;
+
+  final ValueNotifier<List<Map<String, String>>> meds;
+
   final ValueNotifier<bool> saving;
 
+  // Add allergy
   void addAllergy() {
     final text = allergyInput.text.trim();
+
     allergyInput.clear();
+
     if (text.isEmpty) return;
 
     final lower = text.toLowerCase();
-    final alreadyExists = allergies.value.any((e) => e.toLowerCase() == lower);
+
+    final alreadyExists = allergies.value.any(
+      (e) => e.toLowerCase() == lower,
+    );
+
     if (alreadyExists) return;
 
     final next = List<String>.from(allergies.value)..add(text);
+
     allergies.value = next;
   }
 
+  // Remove allergy
   void removeAllergy(int index) {
     if (index < 0 || index >= allergies.value.length) return;
-    final next = List<String>.from(allergies.value)..removeAt(index);
+
+    final next = List<String>.from(allergies.value)
+      ..removeAt(index);
+
     allergies.value = next;
   }
 
+  // Add medication
   void addMed() {
     final text = medInput.text.trim();
-    medInput.clear();
-    if (text.isEmpty) {
-      return;
-    }
 
-    final next = List>.from(meds.value)
+    medInput.clear();
+
+    if (text.isEmpty) return;
+
+    final next = List<Map<String, String>>.from(meds.value)
       ..add(<String, String>{
         'name': text,
         'time': _normalizeMedTime(selectedTime.value),
       });
+
     meds.value = next;
+
     selectedTime.value = 'Morning';
   }
 
+  // Remove medication
   void removeMed(int index) {
     if (index < 0 || index >= meds.value.length) return;
-    final next = List>.from(meds.value)..removeAt(index);
+
+    final next = List<Map<String, String>>.from(meds.value)
+      ..removeAt(index);
+
     meds.value = next;
   }
 
+  // Convert form data into database payload
   Map<String, dynamic> toPayload() {
     final normalizedName = _normalizeName(name.text);
+
     final normalizedAge = int.parse(age.text.trim()).toString();
 
     return <String, dynamic>{
@@ -201,6 +251,7 @@ class ProfileFormState {
     };
   }
 
+  // Dispose controllers and notifiers
   void dispose() {
     name.dispose();
     age.dispose();
@@ -223,6 +274,7 @@ Future<void> openProfileSheet(
 }) async {
   if (existing != null) {
     final unlocked = await Vault.unlockEdit();
+
     if (!unlocked || !context.mounted) return;
   }
 
@@ -230,16 +282,23 @@ Future<void> openProfileSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) =>
-        ProfileFormView(existing: existing, isEdit: existing != null),
+    builder: (sheetContext) => ProfileFormView(
+      existing: existing,
+      isEdit: existing != null,
+    ),
   );
 }
 
-/// Stateful form UI so [ProfileFormState] lives and disposes with the route.
+/// Stateful form UI so ProfileFormState lives and disposes with the route.
 class ProfileFormView extends StatefulWidget {
-  const ProfileFormView({super.key, this.existing, this.isEdit = false});
+  const ProfileFormView({
+    super.key,
+    this.existing,
+    this.isEdit = false,
+  });
 
   final Map<String, dynamic>? existing;
+
   final bool isEdit;
 
   @override
@@ -252,50 +311,70 @@ class _ProfileFormViewState extends State<ProfileFormView> {
   @override
   void initState() {
     super.initState();
+
     state = ProfileFormState(existing: widget.existing);
   }
 
   @override
   void dispose() {
     state.dispose();
+
     super.dispose();
   }
 
+  // Name validation
   String? _validateName(String? value) {
     if (_normalizeName(value).isEmpty) {
       return 'Name is required';
     }
+
     return null;
   }
 
+  // Age validation
   String? _validateAge(String? value) {
     final text = (value ?? '').trim();
+
     if (text.isEmpty) {
       return 'Age is required';
     }
+
     final parsed = int.tryParse(text);
+
     if (parsed == null || parsed < 0 || parsed > 130) {
       return 'Enter a valid age (0–130)';
     }
+
     return null;
   }
 
+  // Save profile
   Future<void> _handleSave(BuildContext context) async {
     if (state.saving.value) return;
-    if (!(state.formKey.currentState?.validate() ?? false)) return;
+
+    if (!(state.formKey.currentState?.validate() ?? false)) {
+      return;
+    }
 
     state.saving.value = true;
+
     try {
       state.addAllergy();
       state.addMed();
-      await Vault.upsert(state.id, state.toPayload());
+
+      await Vault.upsert(
+        state.id,
+        state.toPayload(),
+      );
+
       if (mounted && context.mounted) {
         Navigator.of(context).pop();
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         state.saving.value = false;
       }
+
       rethrow;
     }
   }
@@ -318,11 +397,16 @@ class _ProfileFormViewState extends State<ProfileFormView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+
+              // Title
               Text(
                 widget.isEdit ? 'Edit Profile' : 'Add Profile',
                 style: theme.textTheme.titleLarge,
               ),
+
               const SizedBox(height: 16),
+
+              // Name
               TextFormField(
                 controller: state.name,
                 textCapitalization: TextCapitalization.words,
@@ -333,7 +417,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                 ),
                 validator: _validateName,
               ),
+
               const SizedBox(height: 12),
+
+              // Age
               TextFormField(
                 controller: state.age,
                 keyboardType: TextInputType.number,
@@ -344,7 +431,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                 ),
                 validator: _validateAge,
               ),
+
               const SizedBox(height: 12),
+
+              // Relation dropdown
               ValueListenableBuilder<String>(
                 valueListenable: state.relation,
                 builder: (context, currentRelation, _) {
@@ -371,7 +461,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                   );
                 },
               ),
+
               const SizedBox(height: 12),
+
+              // Blood type dropdown
               ValueListenableBuilder<String>(
                 valueListenable: state.bloodType,
                 builder: (context, currentBloodType, _) {
@@ -398,7 +491,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                   );
                 },
               ),
+
               const SizedBox(height: 16),
+
+              // Allergies list
               ValueListenableBuilder<List<String>>(
                 valueListenable: state.allergies,
                 builder: (context, items, _) {
@@ -409,8 +505,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                         'Allergies (${items.length})',
                         style: theme.textTheme.titleSmall,
                       ),
+
                       if (items.isNotEmpty) ...[
                         const SizedBox(height: 8),
+
                         Wrap(
                           spacing: 8,
                           runSpacing: 4,
@@ -418,7 +516,9 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                             for (var i = 0; i < items.length; i++)
                               Chip(
                                 label: Text(items[i]),
-                                onDeleted: () => state.removeAllergy(i),
+                                onDeleted: () {
+                                  state.removeAllergy(i);
+                                },
                               ),
                           ],
                         ),
@@ -427,7 +527,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                   );
                 },
               ),
+
               const SizedBox(height: 8),
+
+              // Add allergy input
               Row(
                 children: [
                   Expanded(
@@ -438,10 +541,14 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                         labelText: 'Add allergy',
                         border: OutlineInputBorder(),
                       ),
-                      onSubmitted: (_) => state.addAllergy(),
+                      onSubmitted: (_) {
+                        state.addAllergy();
+                      },
                     ),
                   ),
+
                   const SizedBox(width: 8),
+
                   IconButton(
                     onPressed: state.addAllergy,
                     icon: const Icon(Icons.add),
@@ -449,8 +556,11 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 16),
-              ValueListenableBuilder<List>>(
+
+              // Medications list
+              ValueListenableBuilder<List<Map<String, String>>>(
                 valueListenable: state.meds,
                 builder: (context, items, _) {
                   return Column(
@@ -460,8 +570,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                         'Medications (${items.length})',
                         style: theme.textTheme.titleSmall,
                       ),
+
                       if (items.isNotEmpty) ...[
                         const SizedBox(height: 8),
+
                         Wrap(
                           spacing: 8,
                           runSpacing: 4,
@@ -469,9 +581,12 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                             for (var i = 0; i < items.length; i++)
                               Chip(
                                 label: Text(
-                                  '${items[i]['name'] ?? ''} · ${items[i]['time'] ?? 'Morning'}',
+                                  '${items[i]['name'] ?? ''} · '
+                                  '${items[i]['time'] ?? 'Morning'}',
                                 ),
-                                onDeleted: () => state.removeMed(i),
+                                onDeleted: () {
+                                  state.removeMed(i);
+                                },
                               ),
                           ],
                         ),
@@ -480,7 +595,10 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                   );
                 },
               ),
+
               const SizedBox(height: 8),
+
+              // Add medication input and timing
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -493,10 +611,14 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                         labelText: 'Medication',
                         border: OutlineInputBorder(),
                       ),
-                      onSubmitted: (_) => state.addMed(),
+                      onSubmitted: (_) {
+                        state.addMed();
+                      },
                     ),
                   ),
+
                   const SizedBox(width: 8),
+
                   Expanded(
                     flex: 2,
                     child: ValueListenableBuilder<String>(
@@ -530,6 +652,7 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                       },
                     ),
                   ),
+
                   IconButton(
                     onPressed: state.addMed,
                     icon: const Icon(Icons.check),
@@ -537,13 +660,20 @@ class _ProfileFormViewState extends State<ProfileFormView> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 20),
+
+              // Save button
               ValueListenableBuilder<bool>(
                 valueListenable: state.saving,
                 builder: (context, isSaving, _) {
                   return FilledButton(
-                    onPressed: isSaving ? null : () => _handleSave(context),
-                    child: Text(isSaving ? 'Saving...' : 'Save'),
+                    onPressed: isSaving
+                        ? null
+                        : () => _handleSave(context),
+                    child: Text(
+                      isSaving ? 'Saving...' : 'Save',
+                    ),
                   );
                 },
               ),

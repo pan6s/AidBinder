@@ -8,7 +8,7 @@ class OTa {
   // Replace YOUR_USERNAME and YOUR_REPO with your GitHub details:
   // e.g. 'https://api.github.com/repos/YOUR_USERNAME/YOUR_REPO/releases/latest'
   static const String _apiUrl =
-      'https://api.github.com/pan6s/aidbinder_test/releases/latest';
+      'https://api.github.com/repos/pan6s/aidbinder_test/releases/latest';
 
   bool _isConfiguredApiUrl(String rawUrl) {
     final uri = Uri.tryParse(rawUrl);

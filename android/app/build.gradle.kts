@@ -38,6 +38,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // 1. Strip unused language translations from AndroidX & plugins (saves ~1–2 MB)
+        resourceConfigurations += listOf("en")
     }
 
     signingConfigs {
@@ -62,6 +65,24 @@ android {
             if (hasReleaseKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // 2. Enable R8 code minification and unused resource removal (saves ~2–4 MB)
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    packaging {
+        resources {
+            // 3. Strip redundant Kotlin/Java metadata files from the APK
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/*.kotlin_module",
+                "**/kotlin/**"
+            )
         }
     }
 }

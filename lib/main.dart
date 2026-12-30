@@ -9,7 +9,7 @@ const bool isDirect = bool.fromEnvironment(
 Object? bootError;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   try {
     await Vault.openVault();

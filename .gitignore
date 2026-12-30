@@ -15,10 +15,10 @@ migrate_working_dir/
 /watch_ui.ps1
 /lib/Testing/
 /lib/live_ui.dart
-/lib/SplashScreenOTA.dart
+/lib/SplashScreen.dart
 /test/
 /lib/Backened/call.dart
-/lib/Backened/services.dart
+
 
 # IntelliJ related
 *.iml

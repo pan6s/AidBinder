@@ -1,5 +1,5 @@
 import 'package:aidbinder/Backened/database.dart';
-import 'package:aidbinder/SplashScreen.dart';
+import 'package:aidbinder/SplashScreenOTA.dart';
 import 'package:material_ui/material_ui.dart';
 
 const bool isDirect = bool.fromEnvironment(

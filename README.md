@@ -1,17 +1,27 @@
-# aidbinder
+# AidBinder
 
-A new Flutter project.
+AidBinder is a simple, offline app for keeping emergency medical information on your phone. Everything stays on your device—no accounts, no sign-ups, and no cloud sync.
 
-## Getting Started
+## What it stores
 
-This project is a starting point for a Flutter application.
+For each profile, you can save:
+- Name, age, and relation
+- Blood type
+- Allergies
+- Medications
 
-A few resources to get you started if this is your first Flutter project:
+## Download & install (Android)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Go to the **Releases** page on this repository.
+2. Download `AidBinder_Android.apk` from the latest release.
+3. Open the downloaded file on your phone to install it. If Android asks, allow installs from your browser or file manager.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Privacy
+
+- All data is saved locally on your phone.
+- The app works completely offline.
+- Encrypted backup sharing is planned for a future update.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what's included in each version.

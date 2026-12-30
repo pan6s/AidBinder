@@ -43,7 +43,7 @@ jobs:
           printf '%s\n' "$KEY_PROPERTIES" > android/key.properties
 
       - name: Build Release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=ENABLE_SELF_UPDATE=true
 
       - name: Delete Secret Files
         if: always()
